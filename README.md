@@ -372,12 +372,14 @@ HTMLは件数、分布、時系列、直前週との差分のみを中立に表�
 設定は次の順で読み込まれ、後の値が前の値を上書きします。
 
 1. `~/.tkn/itadaki_data_pipeline/config.yaml`
-2. current working directoryの`.tkn/config.yaml`
+2. current working directoryの`.tkn/itadaki_data_pipeline/config.yaml`
 3. `--config`で明示したYAML
+
+前の場所の `./.tkn/config.yaml` は読みません。ホームフォルダで実行すると、作業フォルダの設定はユーザー設定と同じファイルになるため、ユーザー設定として1回だけ読みます。
 
 通常はユーザー単位の`~/.tkn/itadaki_data_pipeline/config.yaml`だけで
 使用できます。特定の作業フォルダだけ設定を上書きする場合は
-`.tkn/config.yaml`を使用します。
+`.tkn/itadaki_data_pipeline/config.yaml`を使用します。
 
 明示した設定ファイルを使う場合、`--config`はコマンドの前後どちらにも置けます。
 
@@ -395,7 +397,7 @@ tkn-itadaki-pipeline ingest --dry-run --profile historical-pc
 ```
 
 相対パスは、設定ファイルの場所ではなくcurrent working directoryを基準に
-解決します。実パスを含む`.tkn/config.yaml`はGitへcommitしないでください。
+解決します。実パスを含む`.tkn/itadaki_data_pipeline/config.yaml`はGitへcommitしないでください。
 
 ## ユーザーディレクトリ
 

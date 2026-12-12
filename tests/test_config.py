@@ -68,8 +68,8 @@ def test_config_precedence_profile_selection_and_cwd_relative_paths(
         lambda: global_config,
     )
 
-    cwd_config = tmp_path / ".tkn" / "config.yaml"
-    cwd_config.parent.mkdir()
+    cwd_config = tmp_path / ".tkn" / "itadaki_data_pipeline" / "config.yaml"
+    cwd_config.parent.mkdir(parents=True)
     cwd_config.write_text(
         "processed_data_path: cwd-processed-data\n",
         encoding="utf-8",
@@ -339,8 +339,8 @@ def test_bronze_path_is_rejected(tmp_path: Path, monkeypatch) -> None:
 def test_profile_replacement_resets_omitted_defaults_and_origins(tmp_path: Path, monkeypatch):
     global_config, _ = initialize_user_config(target=tmp_path / "global.yaml")
     monkeypatch.setattr("itadaki_pipeline.config.global_config_path", lambda: global_config)
-    override = tmp_path / ".tkn" / "config.yaml"
-    override.parent.mkdir()
+    override = tmp_path / ".tkn" / "itadaki_data_pipeline" / "config.yaml"
+    override.parent.mkdir(parents=True)
     override.write_text(
         "default_profile: replacement\n"
         "weekly_mart_path: null\n"
@@ -365,3 +365,19 @@ def test_profile_replacement_resets_omitted_defaults_and_origins(tmp_path: Path,
     assert resolved.winning_sources["weekly_mart_path"] == str(override)
     assert resolved.winning_sources["log_path"] == str(override)
     assert not any(key.startswith("profiles[1]") for key in resolved.winning_sources)
+
+
+def test_previous_working_folder_location_is_not_read(tmp_path: Path, monkeypatch):
+    global_config, _ = initialize_user_config(target=tmp_path / "global.yaml")
+    monkeypatch.setattr("itadaki_pipeline.config.global_config_path", lambda: global_config)
+    previous = tmp_path / ".tkn" / "config.yaml"
+    previous.parent.mkdir()
+    previous.write_text("another_application: true\n", encoding="utf-8")
+    assert resolve_config(cwd=tmp_path).config_sources == (str(global_config),)
+
+
+def test_home_folder_reads_the_user_config_once(tmp_path: Path, monkeypatch):
+    user = tmp_path / ".tkn" / "itadaki_data_pipeline" / "config.yaml"
+    initialize_user_config(target=user)
+    monkeypatch.setattr("itadaki_pipeline.config.global_config_path", lambda: user)
+    assert resolve_config(cwd=tmp_path).config_sources == (str(user),)

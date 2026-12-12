@@ -282,7 +282,12 @@ def _execute(args: argparse.Namespace, context: dict[str, Any]) -> dict[str, Any
     explicit_config = getattr(args, "command_config", None) or args.config
     profile_name = getattr(args, "command_profile", None) or args.profile
     context["stage"] = "configuration"
-    context["targets"] = {"config_paths": [global_config_path(), cwd_config_path(Path.cwd())]}
+    config_paths = [global_config_path()]
+    project = cwd_config_path(Path.cwd())
+    # In the home folder both paths name the user config.
+    if project.resolve() != global_config_path().resolve():
+        config_paths.append(project)
+    context["targets"] = {"config_paths": config_paths}
     if explicit_config is not None:
         context["targets"]["config_paths"].append(explicit_config.expanduser().absolute())
     resolved = resolve_config(explicit_config=explicit_config, profile_name=profile_name)

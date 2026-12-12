@@ -12,7 +12,7 @@ from typing import Any
 import yaml
 
 from .diagnostics import annotate, diagnostic_context
-from .paths import CONFIG_FILENAME, AppPaths, runtime_temp_base, user_paths
+from .paths import APP_NAME, CONFIG_FILENAME, AppPaths, runtime_temp_base, user_paths
 
 DEFAULT_CONFIG_RESOURCE = "resources/config.example.yaml"
 ITADAKI_REC_DIRECTORY = "Rec"
@@ -124,7 +124,7 @@ def initialize_user_config(*, target: Path | None = None) -> tuple[Path, str]:
 
 
 def cwd_config_path(cwd: Path) -> Path:
-    return cwd / ".tkn" / CONFIG_FILENAME
+    return cwd / ".tkn" / APP_NAME / CONFIG_FILENAME
 
 
 def _path(value: str | Path, base: Path) -> Path:
@@ -318,7 +318,11 @@ def resolve_config(
     """Resolve global, CWD, and explicit configuration in that order."""
     current = (cwd or Path.cwd()).resolve()
     paths = user_paths()
-    candidates = [global_config_path(), cwd_config_path(current)]
+    candidates = [global_config_path()]
+    project = cwd_config_path(current)
+    # In the home folder both paths name the same file: read it once, as the user config.
+    if project.resolve() != global_config_path().resolve():
+        candidates.append(project)
     if explicit_config is not None:
         candidates.append(explicit_config.expanduser().resolve())
 

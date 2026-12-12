@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Read the working-folder configuration from `./.tkn/itadaki_data_pipeline/config.yaml` instead of `./.tkn/config.yaml` (incompatible change). The former location was shared with the author's other CLIs, so using several of them in one working folder made one CLI read another's settings. The former location is not read, and no warning is shown: if you keep a file there, move it below `./.tkn/itadaki_data_pipeline/`. The order of precedence is unchanged. In the home folder this file is the user configuration itself, so it is read once, as the user configuration.
+
 ## 0.9.0 - 2026-10-29
 
 ### CLI output
